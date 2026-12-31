@@ -1,46 +1,18 @@
 #!/usr/bin/env python3
 
 import argparse
-import shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from urllib.request import urlretrieve
-from zipfile import ZipFile
-
-FEATHER_ZIP_URL = "https://github.com/feathericons/feather/archive/refs/heads/master.zip"
 
 
 def setup_files(vendor_dir: Path) -> Path:
     feather_dir = vendor_dir / "feather"
     icons_dir = feather_dir / "icons"
-    if icons_dir.exists():
-        return feather_dir
-
-    vendor_dir.mkdir(parents=True, exist_ok=True)
-
-    zip_path = vendor_dir / "feather.zip"
-    extract_dir = vendor_dir / "_feather_extract"
-
-    if extract_dir.exists():
-        shutil.rmtree(extract_dir)
-
-    print("Downloading Feather icons...")
-    urlretrieve(FEATHER_ZIP_URL, zip_path)
-
-    print("Extracting Feather icons...")
-    with ZipFile(zip_path) as z:
-        z.extractall(extract_dir)
-
-    extracted_root = next(extract_dir.iterdir())
-
-    if feather_dir.exists():
-        shutil.rmtree(feather_dir)
-
-    shutil.move(str(extracted_root), str(feather_dir))
-
-    zip_path.unlink()
-    shutil.rmtree(extract_dir)
-
+    if not icons_dir.exists():
+        raise FileNotFoundError(
+            f"Local Feather icons directory not found at {icons_dir}. "
+            "Remote download is disabled; provide icons locally or use the checked-in icons.svg."
+        )
     return feather_dir
 
 

@@ -16,7 +16,7 @@ func V1_0_0(db *sqlx.DB, fs stuffbin.FileSystem, ko *koanf.Koanf, lo *log.Logger
 
 	if _, err := db.Exec(`
 		INSERT INTO settings (key, value) VALUES
-			('app.check_updates', 'true')
+			('app.check_updates', 'false')
 			ON CONFLICT DO NOTHING;
 	`); err != nil {
 		return err

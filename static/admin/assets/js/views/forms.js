@@ -80,10 +80,6 @@ function component(lists = []) {
           h += '\n'
             + `    <altcha-widget challenge="${root}/api/public/captcha/altcha"></altcha-widget>\n`
             + `    <${'script'} type="module" src="${root}/public/static/altcha.umd.js" async defer></${'script'}>\n`;
-        } else if (sub.captcha_provider === 'hcaptcha') {
-          h += '\n'
-            + `    <div class="h-captcha" data-sitekey="${sub.captcha_key}"></div>\n`
-            + `    <${'script'} src="https://js.hcaptcha.com/1/api.js" async defer></${'script'}>\n`;
         }
       }
 

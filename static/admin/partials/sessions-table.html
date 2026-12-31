@@ -26,7 +26,7 @@ where url is the API path of the sessions. */}}
 						</div>
 						{{- with .UserAgent }}<div class="user-agent text-light text-8" title="{{ . }}">{{ . }}</div>{{ end }}
 					</td>
-					<td data-label="{{ $root.L.T "users.ipAddress" }}">{{ with .IP }}{{ . }} <a href="https://ipinfo.io/{{ . }}" target="_blank" rel="noopener noreferrer" class="text-light" title="ipinfo.io" aria-label="ipinfo.io">{{ Icon "external-link" }}</a>{{ else }}<span class="text-light">&mdash;</span>{{ end }}</td>
+					<td data-label="{{ $root.L.T "users.ipAddress" }}">{{ with .IP }}{{ . }}{{ else }}<span class="text-light">&mdash;</span>{{ end }}</td>
 					<td data-label="{{ $root.L.T "users.loginMethod" }}">
 						{{- if eq .Method "password" }}{{ $root.L.T "globals.fields.password" }}
 						{{- else if eq .Method "totp" }}{{ $root.L.T "globals.fields.password" }} + {{ $root.L.T "users.totp" }}

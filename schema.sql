@@ -259,7 +259,7 @@ INSERT INTO settings (key, value) VALUES
     ('app.show_optin_page', 'true'),
     ('app.enable_public_archive_rss_content', 'true'),
     ('app.send_optin_confirmation', 'true'),
-    ('app.check_updates', 'true'),
+    ('app.check_updates', 'false'),
     ('app.notify_emails', '[]'),
     ('app.lang', '"en"'),
     ('privacy.individual_tracking', 'false'),

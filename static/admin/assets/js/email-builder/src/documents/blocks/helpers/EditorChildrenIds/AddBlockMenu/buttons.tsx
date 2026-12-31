@@ -70,7 +70,7 @@ export const BUTTONS: TButtonProps[] = [
       type: 'Image',
       data: {
         props: {
-          url: 'https://upload.wikimedia.org/wikipedia/commons/3/3f/Placeholder_view_vector.svg',
+          url: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="600" height="400"%3E%3Crect width="100%25" height="100%25" fill="%23F8F8F8"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23AAA" font-family="sans-serif" font-size="24"%3EImage%3C/text%3E%3C/svg%3E',
           alt: 'Sample product',
           contentAlignment: 'middle',
           linkHref: null,
@@ -86,7 +86,7 @@ export const BUTTONS: TButtonProps[] = [
       type: 'Avatar',
       data: {
         props: {
-          imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/89/Portrait_Placeholder.png',
+          imageUrl: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="128" height="128"%3E%3Crect width="100%25" height="100%25" fill="%23E5E7EB"/%3E%3Ccircle cx="64" cy="48" r="24" fill="%239CA3AF"/%3E%3Cpath d="M24 120c0-22 18-36 40-36s40 14 40 36" fill="%239CA3AF"/%3E%3C/svg%3E',
           shape: 'circle',
         },
         style: { padding: { top: 16, bottom: 16, left: 24, right: 24 } },

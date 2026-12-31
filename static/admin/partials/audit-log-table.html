@@ -41,7 +41,7 @@
 							{{- with printf "%s" .Meta }}{{ if ne . "{}" }}<div class="text-light text-8">{{ . }}</div>{{ end }}{{ end }}
 						</td>
 						<td data-label="{{ $root.L.T "users.ipAddress" }}">
-							{{- with .IP }}{{ . }} <a href="https://ipinfo.io/{{ . }}" target="_blank" rel="noopener noreferrer" class="text-light" title="ipinfo.io" aria-label="ipinfo.io">{{ Icon "external-link" }}</a>{{ else }}<span class="text-light">&mdash;</span>{{ end }}
+							{{- with .IP }}{{ . }}{{ else }}<span class="text-light">&mdash;</span>{{ end }}
 							{{- with .UserAgent }}<div class="user-agent text-light text-8" title="{{ . }}">{{ . }}</div>{{ end }}
 						</td>
 						<td class="date-stack" data-label="{{ $root.L.T "globals.fields.createdAt" }}">{{ NiceDate .CreatedAt true }}</td>

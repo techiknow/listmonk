@@ -325,10 +325,7 @@ func main() {
 	app.adminLangs, app.adminLangsErr = getI18nLangList(fs)
 	app.adminI18nJS = app.makeAdminJSI18n()
 
-	// Star the update checker.
-	if ko.Bool("app.check_updates") {
-		go app.checkUpdates(versionString, time.Hour*24)
-	}
+	// Remote update checks are disabled to prevent outbound egress.
 
 	// Start the app server.
 	srv := initHTTPServer(cfg, urlCfg, i18n, fs, app)

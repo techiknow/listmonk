@@ -5,25 +5,12 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
-	"io"
 	"math/big"
-	"net/http"
-	"net/url"
-	"strings"
 	"time"
 
 	"github.com/altcha-org/altcha-lib-go/v2"
 	"github.com/knadh/listmonk/internal/tmptokens"
 )
-
-const (
-	hCaptchaURL = "https://hcaptcha.com/siteverify"
-)
-
-type hCaptchaResp struct {
-	Success    bool     `json:"success"`
-	ErrorCodes []string `json:"error_codes"`
-}
 
 const (
 	ProviderNone     = ""
@@ -36,7 +23,6 @@ type Captcha struct {
 	provider string
 	hCaptcha hCaptchaOpt
 	altcha   altchaOpt
-	client   *http.Client
 }
 
 type Opt struct {
@@ -62,19 +48,7 @@ type altchaOpt struct {
 
 // New returns a new instance of the CAPTCHA client.
 func New(o Opt) *Captcha {
-	timeout := time.Second * 5
-
-	c := &Captcha{
-		client: &http.Client{
-			Timeout: timeout,
-			Transport: &http.Transport{
-				MaxIdleConnsPerHost:   10,
-				MaxConnsPerHost:       100,
-				ResponseHeaderTimeout: timeout,
-				IdleConnTimeout:       timeout,
-			},
-		},
-	}
+	c := &Captcha{}
 
 	// Determine which provider is enabled
 	if o.Altcha.Enabled {
@@ -170,36 +144,9 @@ func (c *Captcha) Verify(token string) (error, bool) {
 	}
 }
 
-// verifyHCaptcha verifies an hCaptcha response.
+// verifyHCaptcha is disabled to prevent outbound egress to hcaptcha.com.
 func (c *Captcha) verifyHCaptcha(token string) (error, bool) {
-	resp, err := c.client.PostForm(hCaptchaURL, url.Values{
-		"secret":   {c.hCaptcha.Secret},
-		"response": {token},
-	})
-	if err != nil {
-		return err, false
-	}
-
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("hCaptcha returned HTTP %d", resp.StatusCode), false
-	}
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return err, false
-	}
-
-	var r hCaptchaResp
-	if err := json.Unmarshal(body, &r); err != nil {
-		return err, false
-	}
-
-	if !r.Success {
-		return fmt.Errorf("hCaptcha failed: %s", strings.Join(r.ErrorCodes, ",")), false
-	}
-
-	return nil, true
+	return fmt.Errorf("hCaptcha external egress is disabled"), false
 }
 
 // verifyAltcha verifies an Altcha response.

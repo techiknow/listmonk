@@ -88,7 +88,7 @@ $(FRONTEND_ICONS): $(FRONTEND_ICONS_LIST) scripts/build-icons.py
 build-icons: $(FRONTEND_ICONS)
 
 # Build the SSR admin frontend (Bun) into static/admin/dist.
-$(FRONTEND_DIST): $(EMAIL_BUILDER_BUNDLE) $(FRONTEND_ICONS) $(FRONTEND_DEPS)
+$(FRONTEND_DIST): $(EMAIL_BUILDER_BUNDLE) $(FRONTEND_DEPS)
 	cd $(FRONTEND) && bun run build
 	touch -c $(FRONTEND_DIST)
 
@@ -108,7 +108,7 @@ build-email-builder: $(EMAIL_BUILDER_BUNDLE)
 
 .PHONY: clean
 clean:
-	rm -f "$(BIN)" "$(FRONTEND_ICONS)" static/public/static/altcha.umd.js
+	rm -f "$(BIN)" static/public/static/altcha.umd.js
 	rm -rf "$(EMAIL_BUILDER)/dist" dist
 	if [ -d "$(FRONTEND_DIST)" ]; then find "$(FRONTEND_DIST)" -mindepth 1 -delete; fi
 
