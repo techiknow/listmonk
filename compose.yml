@@ -1,0 +1,38 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        GIT_HASH: ${GIT_HASH:-}
+    container_name: listmonk
+    restart: unless-stopped
+    user: "1001:1001"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:noexec,nosuid,size=128m
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      LISTMONK_app__address: 0.0.0.0:9000
+      TZ: ${TZ:-Etc/UTC}
+    command:
+      - sh
+      - -c
+      - "./listmonk --install --idempotent --yes --config '' && ./listmonk --upgrade --yes --config '' && exec ./listmonk --config ''"
+    volumes:
+      - ./data/uploads:/listmonk/uploads:rw
+    networks:
+      - proxy_net
+      - services_net
+
+networks:
+  proxy_net:
+    external: true
+  services_net:
+    external: true

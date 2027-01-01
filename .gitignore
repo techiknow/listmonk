@@ -5,9 +5,15 @@ docs/public/
 scripts/.icons/
 .vscode/
 
+.env
+.env.*
+!.env.example
+!.env.test
+
 config.toml
 docker-compose.override.yml
 node_modules
 listmonk
 dist/*
 uploads/
+/data

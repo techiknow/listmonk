@@ -1,6 +1,8 @@
 **/.classpath
 **/.dockerignore
 **/.env
+**/.env.*
+!.env.example
 **/.git
 **/.gitignore
 **/.project
@@ -14,6 +16,8 @@
 **/azds.yaml
 **/bin
 **/charts
+**/compose*.yml
+**/compose*.yaml
 **/docker-compose*
 **/Dockerfile*
 **/node_modules
@@ -21,5 +25,12 @@
 **/obj
 **/secrets.dev.yaml
 **/values.dev.yaml
+/data
+data/
+dist/
+docs/
+tests/
+uploads/
+listmonk
 LICENSE
-README.md
+*.md

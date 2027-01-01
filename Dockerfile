@@ -1,26 +1,82 @@
-FROM alpine:latest
+# syntax=docker/dockerfile:1.7
 
-# Install dependencies
-RUN apk --no-cache add ca-certificates tzdata shadow su-exec
+# Stage 1: Build SSR admin frontend and visual email builder
+FROM oven/bun:1.4.3-alpine AS frontend-builder
 
-# Set the working directory
+WORKDIR /app
+
+COPY static/admin/assets/js/email-builder/package.json static/admin/assets/js/email-builder/bun.lock ./static/admin/assets/js/email-builder/
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+    cd static/admin/assets/js/email-builder && bun install --frozen-lockfile
+
+COPY static/admin/package.json static/admin/bun.lock ./static/admin/
+COPY static/admin/patches ./static/admin/patches
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+    cd static/admin && bun install --frozen-lockfile
+
+COPY static/admin/build.mjs ./static/admin/
+COPY static/admin/assets ./static/admin/assets
+RUN mkdir -p static/public/static \
+    && cd static/admin/assets/js/email-builder && bun --bun run build \
+    && cd /app/static/admin && bun run build
+
+# Stage 2: Build Go binary and pack static assets with stuffbin
+FROM golang:1.27.5-alpine AS go-builder
+
+WORKDIR /app
+
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod \
+    go mod download \
+    && go install github.com/knadh/stuffbin/stuffbin@v1.4.0
+
+COPY . .
+COPY --from=frontend-builder /app/static/admin/dist ./static/admin/dist
+COPY --from=frontend-builder /app/static/public/static/altcha.umd.js ./static/public/static/altcha.umd.js
+
+ARG GIT_HASH=""
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    HASH="$(printf '%s' "${GIT_HASH}" | tr -d '[:space:]' | cut -c1-7)"; \
+    [ -n "${HASH}" ] || HASH="local"; \
+    VERSION="v$(date -u +%Y%m%d).${HASH}"; \
+    BUILDSTR="${VERSION} (#${HASH} $(date -u +%Y-%m-%dT%H:%M:%S+0000))"; \
+    mkdir -p /build && \
+    CGO_ENABLED=0 go build -o /build/listmonk \
+      -ldflags="-s -w -X 'main.buildString=${BUILDSTR}' -X 'main.versionString=${VERSION}'" \
+      ./cmd && \
+    stuffbin -a stuff -in /build/listmonk -out /build/listmonk \
+      config.toml.sample \
+      schema.sql \
+      queries:/queries \
+      permissions.json \
+      static/public:/public \
+      static/admin/views:/admin/views \
+      static/admin/partials:/admin/partials \
+      static/admin/dist:/admin/static \
+      static/admin/i18n.txt:/admin/i18n.txt \
+      static/email-templates \
+      i18n:/i18n
+
+# Stage 3: Minimal non-root runtime image
+FROM alpine:3.21 AS runner
+
 WORKDIR /listmonk
 
-# Copy only the necessary files
-COPY listmonk .
-COPY config.toml.sample config.toml
+RUN apk --no-cache add ca-certificates tzdata dumb-init \
+    && addgroup -g 1001 -S listmonk \
+    && adduser -u 1001 -S -G listmonk -H -s /sbin/nologin listmonk \
+    && mkdir -p /listmonk/uploads \
+    && chown -R 1001:1001 /listmonk
 
-# Copy the entrypoint script
-COPY docker-entrypoint.sh /usr/local/bin/
+COPY --from=go-builder --chown=1001:1001 /build/listmonk /listmonk/listmonk
 
-# Make the entrypoint script executable
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+USER 1001:1001
 
-# Expose the application port
 EXPOSE 9000
 
-# Set the entrypoint
-ENTRYPOINT ["docker-entrypoint.sh"]
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+    CMD wget -qO- http://127.0.0.1:9000/health >/dev/null || exit 1
 
-# Define the command to run the application
-CMD ["./listmonk"]
+ENTRYPOINT ["dumb-init", "--"]
+CMD ["./listmonk", "--config", ""]

@@ -8,6 +8,59 @@ listmonk is a standalone, self-hosted, newsletter and mailing list manager. It i
 
 Visit [listmonk.app](https://listmonk.app) for more info. Check out the [**live demo**](https://demo.listmonk.app).
 
+## Deployment (Dockge + Nginx Proxy Manager)
+
+This stack is aligned with the Infrastructure deployment model (`/opt/stacks/listmonk`, external `proxy_net` for NPM ingress, and external `services_net` for shared PostgreSQL).
+
+### 1. Host & Network Prerequisites
+
+```bash
+# Ensure shared external Docker networks exist
+docker network create proxy_net 2>/dev/null || true
+docker network create services_net 2>/dev/null || true
+
+# Prepare stack directory and non-root upload bind mount (UID/GID 1001:1001)
+cd /opt/stacks/listmonk
+mkdir -p ./data/uploads
+chown -R 1001:1001 ./data
+
+# Configure environment secrets
+cp .env.example .env
+chmod 600 .env
+# Edit .env and set LISTMONK_db__password (and optional LISTMONK_ADMIN_USER / LISTMONK_ADMIN_PASSWORD)
+```
+
+### 2. Provision Database in Shared PostgreSQL
+
+Create a dedicated database and least-privilege user inside the shared `postgres` container on `services_net`:
+
+```sql
+CREATE USER listmonk WITH PASSWORD 'CHANGE_ME_STRONG_PASSWORD';
+CREATE DATABASE listmonk OWNER listmonk;
+```
+
+### 3. Build & Start
+
+```bash
+GIT_HASH=$(git rev-parse --short HEAD) docker compose up -d --build
+```
+
+In **Admin -> Settings -> Media**, set the filesystem upload path to `/listmonk/uploads`.
+
+### 4. Nginx Proxy Manager & Monitoring
+
+* **NPM Proxy Host:**
+  * Scheme: `http`
+  * Forward Hostname / IP: `listmonk`
+  * Forward Port: `9000`
+  * Enable **Block Common Exploits**, **Websockets Support**, **SSL (Let's Encrypt)**, **Force SSL**, **HTTP/2 Support**, and **HSTS**.
+* **Uptime Kuma:**
+  * Monitor Type: `HTTP(s)`
+  * URL: `http://listmonk:9000/health` (or `https://<your-domain>/health`)
+  * Expected Status Code: `200`
+
+---
+
 ## Installation
 
 ### Docker
